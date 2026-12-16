@@ -39,9 +39,9 @@
 					<div class="card-arrow">→</div>
 				</RouterLink>
 
-				<RouterLink :to="{ name: 'cash' }" class="card-btn full-width">
+				<RouterLink :to="{ name: 'check' }" class="card-btn full-width">
 					<div class="card-content">
-						<span class="card-title">Cash</span>
+						<span class="card-title">Check</span>
 						<span class="card-desc">...</span>
 					</div>
 					<div class="card-arrow">→</div>

@@ -34,7 +34,7 @@ const isModerationActive = computed(() => route.path.startsWith('/moderation'))
 						</li>
 					</ul>
 				</li>
-				<li><RouterLink :to="{ name: 'cash' }">Cash</RouterLink></li>
+				<li><RouterLink :to="{ name: 'check' }">Check</RouterLink></li>
 				<li><RouterLink :to="{ name: 'logout' }">Logout</RouterLink></li>
 			</ul>
 		</nav>
