@@ -23,7 +23,7 @@ const sortOptions = [
 const fetchOrders = async () => {
 	const params = {}
 	if (selectedStatusValue.value) params.status = selectedStatusValue.value
-	if (searchValue.value.trim()) params.table = searchValue.value.trim()
+	if (searchValue.value.trim()) params.table_id = searchValue.value.trim()
 	if (sortValue.value) params.sort = sortValue.value
 	orders.value = await orderService.getOrderList(params)
 	hasLoaded.value = true
