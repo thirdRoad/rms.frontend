@@ -5,13 +5,14 @@ import { tableService } from '@/services/table'
 import { orderService } from '@/services/order'
 import { authService } from '@/services/auth'
 import TableDetail from '@/components/table/TableDetail.vue'
+import ChangeTable from '@/components/table/ChangeTable.vue'
 import OrderForm from '@/components/order/OrderForm.vue'
 
 const route = useRoute()
 const router = useRouter()
 
 const table = ref(null)
-const isOrdering = ref(false)
+const activePanel = ref(null)
 const isCreating = ref(false)
 
 const fetchTable = async (id) => {
@@ -37,14 +38,16 @@ const createOrder = async (items) => {
 	}
 }
 
-const handleChangeTable = () => {
-	// TODO: needs backend support
+// go to the changing table
+const handleMoved = (targetId) => {
+	router.push({ name: 'table-detail', params: { id: targetId } })
 }
 
 watch(
 	() => route.params.id,
 	(id) => {
-		isOrdering.value = false
+		if (!id) return
+		activePanel.value = null
 		fetchTable(id)
 	},
 	{ immediate: true },
@@ -61,15 +64,22 @@ watch(
 			<TableDetail
 				v-if="table"
 				:table="table"
-				@order="isOrdering = true"
-				@change-table="handleChangeTable"
+				@order="activePanel = 'order'"
+				@change-table="activePanel = 'change-table'"
 			/>
 
 			<OrderForm
-				v-if="table && isOrdering"
+				v-if="table && activePanel === 'order'"
 				:loading="isCreating"
 				@submit="createOrder"
-				@cancel="isOrdering = false"
+				@cancel="activePanel = null"
+			/>
+
+			<ChangeTable
+				v-if="table && activePanel === 'change-table'"
+				:table-id="table.id"
+				@moved="handleMoved"
+				@cancel="activePanel = null"
 			/>
 		</div>
 	</div>

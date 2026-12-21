@@ -36,6 +36,10 @@ defineProps({
 	box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
 }
 
+.toast.error {
+	border-left-color: #ef4444;
+}
+
 .toast strong {
 	font-size: 0.95rem;
 	color: #111827;

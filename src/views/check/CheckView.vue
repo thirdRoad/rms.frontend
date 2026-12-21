@@ -5,18 +5,23 @@ import { tableService } from '@/services/table'
 
 const tables = ref([])
 
-const isOccupied = (table) => String(table.status).toLowerCase() === 'occupied'
+const fetchTables = async () => {
+	const params = {}
+	tables.value = await tableService.getTableList(params)
+}
 
-onMounted(async () => {
-	tables.value = await tableService.getTableList()
-})
+onMounted(fetchTables)
 </script>
 
 <template>
 	<div class="page">
 		<main>
-			<h1>Cash</h1>
-			<p class="muted">Select a table to view its check</p>
+			<header>
+				<div>
+					<h1>Checks</h1>
+					<p class="muted">Select a table to view its check</p>
+				</div>
+			</header>
 
 			<div class="grid">
 				<RouterLink
@@ -25,9 +30,7 @@ onMounted(async () => {
 					:to="{ name: 'check-detail', params: { tableId: table.id } }"
 				>
 					<b>Table #{{ table.id }}</b>
-					<small :class="{ occupied: isOccupied(table) }">
-						{{ isOccupied(table) ? 'Occupied' : 'Available' }}
-					</small>
+					<small :class="table.status">{{ table.status }}</small>
 				</RouterLink>
 			</div>
 		</main>
@@ -49,6 +52,15 @@ main {
 	max-width: 1200px;
 }
 
+header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
 h1 {
 	margin: 0;
 	font-size: 2rem;
@@ -56,7 +68,7 @@ h1 {
 }
 
 .muted {
-	margin: 0.4rem 0 1.5rem;
+	margin: 0.4rem 0 0;
 	color: #6b7280;
 }
 
@@ -90,6 +102,7 @@ small {
 	background: #ecfdf5;
 	color: #059669;
 	font-weight: 600;
+	text-transform: capitalize;
 }
 
 small.occupied {

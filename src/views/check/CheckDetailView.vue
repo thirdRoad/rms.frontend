@@ -20,40 +20,49 @@ const toast = ref(null)
 let timer = null
 let toastTimer = null
 
-const showToast = (title, message) => {
-	toast.value = { title, message }
+const showToast = (title, message, type = 'success') => {
+	toast.value = { title, message, type }
 	clearTimeout(toastTimer)
 	toastTimer = setTimeout(() => (toast.value = null), 2500)
 }
 
 const fetchCheck = async () => {
-	const list = await checkService.getCheckList({ table_id: tableId, status: 'open' })
-	check.value = list[0] ?? null
+	check.value = await checkService.getTableCheck(tableId)
 	hasLoaded.value = true
 }
 
+// Fails with 409 when the table already has an open check
 const openCheck = async () => {
-	check.value = await checkService.createCheck(tableId)
-	showToast('Check opened', `Table #${tableId} is now occupied`)
+	try {
+		check.value = await checkService.createCheck(tableId)
+		showToast('Check opened', `Table #${tableId} is now occupied`)
+	} catch (error) {
+		showToast(
+			'Could not open check',
+			error.response?.data?.message ?? 'Something went wrong',
+			'error',
+		)
+	}
 }
 
-const addProduct = async (body) => {
-	check.value = await checkService.addProduct(check.value.id, body)
+// add on top of the current one
+const addProduct = async ({ product_id, quantity }) => {
+	const current = check.value.products.find((p) => p.product_id === product_id)?.quantity ?? 0
+	check.value = await checkService.updateProducts(check.value.id, [
+		{ product_id, quantity: current + quantity },
+	])
 	showToast('Product added', 'The product was added to the check')
 }
 
-const updateProduct = async (productId, quantity) => {
-	check.value = await checkService.updateProduct(check.value.id, productId, { quantity })
-}
-
-const removeProduct = async (productId) => {
-	await checkService.deleteProduct(check.value.id, productId)
-	await fetchCheck()
-	showToast('Product removed', 'The product was removed from the check')
+// quantity 0 remove the product
+const setQuantity = async (productId, quantity) => {
+	check.value = await checkService.updateProducts(check.value.id, [
+		{ product_id: productId, quantity },
+	])
 }
 
 const closeCheck = async () => {
-	const paid = await checkService.closeCheck(check.value.id)
+	const paid = await checkService.payCheck(check.value.id)
 	showPayment.value = false
 	showToast('Payment taken', formatPrice(paid.total))
 	// Show the toast, then go back to the table list
@@ -82,7 +91,7 @@ onUnmounted(() => {
 	<div class="page">
 		<main>
 			<header>
-				<button class="back" @click="router.push({ name: 'check' })">← Back to Check</button>
+				<button class="back" @click="router.push({ name: 'check' })">← Back to Checks</button>
 
 				<div v-if="check">
 					<button
@@ -103,8 +112,7 @@ onUnmounted(() => {
 				:check="check"
 				:products="products"
 				@add="addProduct"
-				@update="updateProduct"
-				@remove="removeProduct"
+				@update="setQuantity"
 			/>
 
 			<section v-else-if="hasLoaded" class="empty">
@@ -121,7 +129,7 @@ onUnmounted(() => {
 			@close="showPayment = false"
 		/>
 
-		<Toast v-if="toast" :title="toast.title" :message="toast.message" />
+		<Toast v-if="toast" :title="toast.title" :message="toast.message" :type="toast.type" />
 	</div>
 </template>
 

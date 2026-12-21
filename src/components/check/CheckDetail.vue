@@ -1,13 +1,14 @@
 <script setup>
 import { ref } from 'vue'
 import { formatPrice } from '@/utils/format'
+import CheckProductRow from './CheckProductRow.vue'
 
 defineProps({
 	check: { type: Object, required: true },
 	products: { type: Array, default: () => [] },
 })
 
-const emit = defineEmits(['add', 'update', 'remove'])
+const emit = defineEmits(['add', 'update'])
 
 const productId = ref(null)
 const quantity = ref(1)
@@ -34,43 +35,27 @@ const onAdd = () => {
 		<p v-if="check.products.length === 0" class="muted">No products yet.</p>
 
 		<ul v-else>
-			<li
+			<CheckProductRow
 				v-for="item in check.products"
-				:key="`${item.source}-${item.order_id}-${item.product_id}`"
-			>
-				<div>
-					<strong>{{ item.product_name }}</strong>
-					<small v-if="item.source === 'order'" class="tag">Order #{{ item.order_id }}</small>
-					<small class="muted">{{ formatPrice(item.unit_price) }}</small>
-				</div>
-
-				<div v-if="item.source === 'check'" class="stepper">
-					<button
-						type="button"
-						@click="
-							item.quantity > 1
-								? emit('update', item.product_id, item.quantity - 1)
-								: emit('remove', item.product_id)
-						"
-					>
-						−
-					</button>
-					<span>{{ item.quantity }}</span>
-					<button type="button" @click="emit('update', item.product_id, item.quantity + 1)">
-						+
-					</button>
-					<button type="button" @click="emit('remove', item.product_id)">✕</button>
-				</div>
-				<span v-else>× {{ item.quantity }}</span>
-
-				<b>{{ formatPrice(item.quantity * item.unit_price) }}</b>
-			</li>
+				:key="item.product_id"
+				:item="item"
+				@save="(id, qty) => emit('update', id, qty)"
+				@remove="(id) => emit('update', id, 0)"
+			/>
 		</ul>
 
 		<p class="total">
 			<span>Total</span>
 			<strong>{{ formatPrice(check.total) }}</strong>
 		</p>
+
+		<section v-if="check.cancelled?.products?.length" class="cancelled">
+			<h3>Cancelled (not charged)</h3>
+			<p v-for="item in check.cancelled.products" :key="item.product_id">
+				<s>{{ item.product_name }} × {{ item.quantity }}</s>
+				<span>{{ formatPrice(item.line_total) }}</span>
+			</p>
+		</section>
 	</section>
 </template>
 
@@ -113,20 +98,18 @@ input:focus {
 
 button {
 	padding: 0.5rem 0.8rem;
-	border: 1.5px solid #e5e7eb;
+	border: none;
 	border-radius: 8px;
-	background: #ffffff;
 	font-weight: 600;
 	cursor: pointer;
 }
 
-button.primary {
-	border: none;
+.primary {
 	background: #e11d48;
 	color: #ffffff;
 }
 
-button.primary:hover {
+.primary:hover {
 	background: #be123c;
 }
 
@@ -134,40 +117,6 @@ ul {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-}
-
-li {
-	display: grid;
-	grid-template-columns: 1fr auto 90px;
-	gap: 0.75rem;
-	align-items: center;
-	padding: 0.85rem 0;
-	border-bottom: 1px dashed #e5e7eb;
-}
-
-li > div:first-child {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-}
-
-li > b {
-	text-align: right;
-	color: #e11d48;
-}
-
-.stepper {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-}
-
-.tag {
-	align-self: flex-start;
-	padding: 1px 10px;
-	border-radius: 999px;
-	background: #f3f4f6;
-	color: #4b5563;
 }
 
 .muted {
@@ -179,5 +128,18 @@ li > b {
 	justify-content: space-between;
 	margin: 1.25rem 0 0;
 	font-size: 1.25rem;
+}
+
+.cancelled h3 {
+	margin: 1.5rem 0 0.5rem;
+	font-size: 0.95rem;
+	color: #6b7280;
+}
+
+.cancelled p {
+	display: flex;
+	justify-content: space-between;
+	margin: 0.25rem 0;
+	color: #9ca3af;
 }
 </style>

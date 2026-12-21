@@ -6,37 +6,37 @@ class CheckService {
 		return response.data.data
 	}
 
-	async createCheck(tableId) {
-		const response = await api.post('/checks/', { table_id: tableId })
-		return response.data.data
-	}
-
 	async getCheck(id) {
 		const response = await api.get(`/checks/${id}`)
 		return response.data.data
 	}
 
-	async addProduct(id, body) {
-		const response = await api.post(`/checks/${id}/products`, body)
+	async getTableCheck(tableId) {
+		const response = await api.get(`/tables/${tableId}/check`, {
+			validateStatus: (status) => status === 200 || status === 404,
+		})
+		return response.status === 200 ? response.data.data : null
+	}
+
+	// Open an empty check and make table occupied
+	async createCheck(tableId) {
+		const response = await api.post('/checks/', { table_id: tableId })
 		return response.data.data
 	}
 
-	async updateProduct(id, productId, data) {
-		const response = await api.patch(`/checks/${id}/products/${productId}`, data)
+	// if quantity 0 remove the product
+	async updateProducts(id, products) {
+		const response = await api.patch(`/checks/${id}/products`, { products })
 		return response.data.data
 	}
 
-	async deleteProduct(id, productId) {
-		await api.delete(`/checks/${id}/products/${productId}`)
-	}
-
-	async closeCheck(id) {
-		const response = await api.post(`/checks/${id}/close`)
+	async payCheck(id) {
+		const response = await api.post(`/checks/${id}/paid`)
 		return response.data.data
 	}
 
 	async cancelCheck(id) {
-		const response = await api.post(`/checks/${id}/cancel`)
+		const response = await api.post(`/checks/${id}/cancelled`)
 		return response.data.data
 	}
 }
