@@ -103,13 +103,13 @@ const router = createRouter({
 			component: CheckView,
 			meta: { requiresAuth: true, showAppNavbar: true },
 		},
-
 		{
-			path: '/cash/:tableId',
+			path: '/check/:tableId',
 			name: 'check-detail',
 			component: CheckDetailView,
 			meta: { requiresAuth: true, showAppNavbar: true },
 		},
+
 		// Fallback: keep this last
 		{
 			path: '/:pathMatch(.*)*',

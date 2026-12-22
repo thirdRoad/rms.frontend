@@ -1,6 +1,7 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { tableService } from '@/services/table'
+import AppToast from '@/components/common/AppToast.vue'
 
 const props = defineProps({
 	tableId: { type: Number, required: true },
@@ -11,14 +12,39 @@ const emit = defineEmits(['moved', 'cancel'])
 const tables = ref(null)
 const targetId = ref(null)
 
-const moveTable = async () => {
-	await tableService.moveTable(props.tableId, targetId.value)
-	emit('moved', targetId.value)
+const isMoving = ref(false)
+const errorMessage = ref(null)
+let toastTimer = null
+
+const fetchTables = async () => {
+	tables.value = await tableService.getTableList({ status: 'available' })
 }
 
-onMounted(async () => {
-	tables.value = await tableService.getTableList({ status: 'available' })
-})
+const showError = (error) => {
+	errorMessage.value = error.response?.data?.message ?? 'Something went wrong'
+	clearTimeout(toastTimer)
+	toastTimer = setTimeout(() => (errorMessage.value = null), 2500)
+}
+
+const moveTable = async () => {
+	const target = targetId.value
+	isMoving.value = true
+
+	try {
+		await tableService.moveTable(props.tableId, target)
+		emit('moved', target)
+	} catch (error) {
+		showError(error)
+		// The target may have been taken meanwhile: pick again from a fresh list
+		targetId.value = null
+		fetchTables()
+	} finally {
+		isMoving.value = false
+	}
+}
+
+onMounted(fetchTables)
+onUnmounted(() => clearTimeout(toastTimer))
 </script>
 
 <template>
@@ -42,11 +68,20 @@ onMounted(async () => {
 		<p v-else-if="tables" class="muted">No available tables.</p>
 
 		<div class="actions">
-			<button type="button" class="secondary" @click="emit('cancel')">Cancel</button>
-			<button type="button" class="primary" :disabled="!targetId" @click="moveTable">
-				Move Table
+			<button type="button" class="secondary" :disabled="isMoving" @click="emit('cancel')">
+				Cancel
+			</button>
+			<button type="button" class="primary" :disabled="!targetId || isMoving" @click="moveTable">
+				{{ isMoving ? 'Moving...' : 'Move Table' }}
 			</button>
 		</div>
+
+		<AppToast
+			v-if="errorMessage"
+			title="Could not move table"
+			:message="errorMessage"
+			type="error"
+		/>
 	</section>
 </template>
 

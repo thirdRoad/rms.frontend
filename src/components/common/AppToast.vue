@@ -8,11 +8,15 @@ defineProps({
 		type: String,
 		required: true,
 	},
+	type: {
+		type: String,
+		default: 'success',
+	},
 })
 </script>
 
 <template>
-	<div class="toast">
+	<div class="toast" :class="type">
 		<strong>{{ title }}</strong>
 		<span>{{ message }}</span>
 	</div>
@@ -23,7 +27,7 @@ defineProps({
 	position: fixed;
 	right: 24px;
 	bottom: 24px;
-	z-index: 1000;
+	z-index: 10000;
 	display: flex;
 	flex-direction: column;
 	gap: 0.2rem;

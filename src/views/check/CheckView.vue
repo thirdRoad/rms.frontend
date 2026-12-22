@@ -2,12 +2,14 @@
 import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { tableService } from '@/services/table'
+import EmptyCard from '@/components/common/EmptyCard.vue'
 
 const tables = ref([])
+const hasLoaded = ref(false)
 
 const fetchTables = async () => {
-	const params = {}
-	tables.value = await tableService.getTableList(params)
+	tables.value = await tableService.getTableList()
+	hasLoaded.value = true
 }
 
 onMounted(fetchTables)
@@ -23,7 +25,7 @@ onMounted(fetchTables)
 				</div>
 			</header>
 
-			<div class="grid">
+			<div v-if="tables.length > 0" class="grid">
 				<RouterLink
 					v-for="table in tables"
 					:key="table.id"
@@ -33,6 +35,8 @@ onMounted(fetchTables)
 					<small :class="table.status">{{ table.status }}</small>
 				</RouterLink>
 			</div>
+
+			<EmptyCard v-else-if="hasLoaded" message="No tables found" />
 		</main>
 	</div>
 </template>

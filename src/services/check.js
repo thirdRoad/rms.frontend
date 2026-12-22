@@ -1,16 +1,6 @@
 import { api } from '@/api/client'
 
 class CheckService {
-	async getCheckList(params = {}) {
-		const response = await api.get('/checks/', { params })
-		return response.data.data
-	}
-
-	async getCheck(id) {
-		const response = await api.get(`/checks/${id}`)
-		return response.data.data
-	}
-
 	async getTableCheck(tableId) {
 		const response = await api.get(`/tables/${tableId}/check`, {
 			validateStatus: (status) => status === 200 || status === 404,
