@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { authService } from '@/services/auth'
+import { useAuth } from '@/composables/useAuth'
 
 import HomeView from '@/views/home/HomeView.vue'
 import TablesView from '@/views/table/TablesView.vue'
@@ -28,6 +29,7 @@ const router = createRouter({
 			name: 'logout',
 			beforeEnter: async () => {
 				await authService.logout()
+				useAuth().clearUser()
 				return { name: 'login' }
 			},
 		},
@@ -45,7 +47,7 @@ const router = createRouter({
 			path: '/tables',
 			name: 'tables',
 			component: TablesView,
-			meta: { requiresAuth: true, showAppNavbar: true },
+			meta: { requiresAuth: true, showAppNavbar: true, roles: ['admin', 'service_staff'] },
 		},
 		{
 			path: '/tables/:id',
@@ -59,7 +61,7 @@ const router = createRouter({
 			path: '/products',
 			name: 'products',
 			component: ProductsView,
-			meta: { requiresAuth: true, showAppNavbar: true },
+			meta: { requiresAuth: true, showAppNavbar: true, roles: ['admin', 'service_staff'] },
 		},
 		{
 			path: '/products/:id',
@@ -73,7 +75,7 @@ const router = createRouter({
 			path: '/kitchen',
 			name: 'kitchen',
 			component: KitchenView,
-			meta: { requiresAuth: true, showAppNavbar: true },
+			meta: { requiresAuth: true, showAppNavbar: true, roles: ['admin', 'kitchen_staff'] },
 		},
 
 		// Moderation
@@ -81,7 +83,7 @@ const router = createRouter({
 			path: '/moderation',
 			name: 'moderation',
 			component: ModerationView,
-			meta: { requiresAuth: true, showAppNavbar: true },
+			meta: { requiresAuth: true, showAppNavbar: true, roles: ['admin'] },
 		},
 		{
 			path: '/moderation/users',
@@ -101,7 +103,7 @@ const router = createRouter({
 			path: '/check',
 			name: 'check',
 			component: CheckView,
-			meta: { requiresAuth: true, showAppNavbar: true },
+			meta: { requiresAuth: true, showAppNavbar: true, roles: ['admin', 'service_staff'] },
 		},
 		{
 			path: '/check/:tableId',
