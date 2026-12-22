@@ -5,8 +5,12 @@ import { checkService } from '@/services/check'
 import { productService } from '@/services/product'
 import CheckDetail from '@/components/check/CheckDetail.vue'
 import PaymentModal from '@/components/check/PaymentModal.vue'
-import DeleteConfirmModal from '@/components/common/DeleteConfirmModal.vue'
-import Toast from '@/components/common/AppToast.vue'
+import AppButton from '@/components/common/AppButton.vue'
+import AppToast from '@/components/common/AppToast.vue'
+import BackButton from '@/components/common/BackButton.vue'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
+import PageLayout from '@/components/common/PageLayout.vue'
+import { useToast } from '@/composables/useToast'
 import { formatPrice } from '@/utils/format'
 
 const route = useRoute()
@@ -20,20 +24,9 @@ const showPayment = ref(false)
 const showCancel = ref(false)
 const isPaying = ref(false)
 const isPaid = ref(false)
-const toast = ref(null)
+const { toast, showToast, showError } = useToast()
 let timer = null
-let toastTimer = null
 let redirectTimer = null
-
-const showToast = (title, message, type = 'success') => {
-	toast.value = { title, message, type }
-	clearTimeout(toastTimer)
-	toastTimer = setTimeout(() => (toast.value = null), 2500)
-}
-
-const showError = (title, error) => {
-	showToast(title, error.response?.data?.message ?? 'Something went wrong', 'error')
-}
 
 const fetchProducts = async () => {
 	products.value = await productService.getProductList()
@@ -126,40 +119,35 @@ onMounted(() => {
 
 onUnmounted(() => {
 	clearInterval(timer)
-	clearTimeout(toastTimer)
 	clearTimeout(redirectTimer)
 })
 </script>
 
 <template>
-	<div class="page">
-		<main>
-			<header>
-				<button class="back" @click="router.push({ name: 'check' })">← Back to Checks</button>
+	<PageLayout :title="`Table #${tableId}`" :max-width="700">
+		<template #back>
+			<BackButton :to="{ name: 'check' }">Back to Checks</BackButton>
+		</template>
 
-				<div v-if="check && !isPaid">
-					<button class="primary" :disabled="check.products.length === 0" @click="openPayment">
-						Take Payment
-					</button>
-					<button class="danger" @click="showCancel = true">Cancel Check</button>
-				</div>
-			</header>
+		<template v-if="check && !isPaid" #actions>
+			<AppButton :disabled="check.products.length === 0" @click="openPayment">
+				Take Payment
+			</AppButton>
+			<AppButton variant="danger" @click="showCancel = true">Cancel Check</AppButton>
+		</template>
 
-			<h1>Table #{{ tableId }}</h1>
+		<CheckDetail
+			v-if="check"
+			:check="check"
+			:products="products"
+			@add="addProduct"
+			@update="setQuantity"
+		/>
 
-			<CheckDetail
-				v-if="check"
-				:check="check"
-				:products="products"
-				@add="addProduct"
-				@update="setQuantity"
-			/>
-
-			<section v-else-if="hasLoaded" class="empty">
-				<p>This table has no open check.</p>
-				<button class="primary" @click="openCheck">Open Check</button>
-			</section>
-		</main>
+		<section v-else-if="hasLoaded" class="empty">
+			<p>This table has no open check.</p>
+			<AppButton @click="openCheck">Open Check</AppButton>
+		</section>
 
 		<PaymentModal
 			v-if="check"
@@ -170,7 +158,7 @@ onUnmounted(() => {
 			@close="showPayment = false"
 		/>
 
-		<DeleteConfirmModal
+		<ConfirmModal
 			:show="showCancel"
 			title="Cancel Check?"
 			action="cancel"
@@ -181,90 +169,17 @@ onUnmounted(() => {
 			@cancel="showCancel = false"
 		/>
 
-		<Toast v-if="toast" :title="toast.title" :message="toast.message" :type="toast.type" />
-	</div>
+		<AppToast v-if="toast" v-bind="toast" />
+	</PageLayout>
 </template>
 
 <style scoped>
-.page {
-	min-height: calc(100vh - 70px);
-	display: flex;
-	justify-content: center;
-	padding: 2.5rem 1.5rem;
-	background: #f9fafb;
-	box-sizing: border-box;
-}
-
-main {
-	width: 100%;
-	max-width: 700px;
-	display: flex;
-	flex-direction: column;
-	gap: 1.5rem;
-}
-
-h1 {
-	margin: 0;
-	font-size: 2rem;
-	color: #111827;
-}
-
-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-header div {
-	display: flex;
-	gap: 0.75rem;
-}
-
-button {
-	padding: 0.6rem 1.2rem;
-	border: none;
-	border-radius: 8px;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.back {
-	padding: 0.5rem 0;
-	background: none;
-	color: #4b5563;
-}
-
-.primary {
-	background: #e11d48;
-	color: #ffffff;
-}
-
-.primary:hover {
-	background: #be123c;
-}
-
-.primary:disabled {
-	opacity: 0.6;
-	cursor: not-allowed;
-}
-
-.danger {
-	background: #fef2f2;
-	color: #dc2626;
-	border: 1.5px solid #fecaca;
-}
-
-.danger:hover {
-	background: #dc2626;
-	color: #ffffff;
-}
-
 .empty {
 	padding: 2rem;
-	border: 1.5px solid #e5e7eb;
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 12px;
-	background: #ffffff;
+	background: var(--color-white);
 	text-align: center;
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 </style>

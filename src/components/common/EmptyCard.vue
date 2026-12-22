@@ -13,8 +13,8 @@ defineProps({
 
 <style scoped>
 .not-found-box {
-	background-color: #ffffff;
-	border: 1.5px dashed #e5e7eb;
+	background-color: var(--color-white);
+	border: 1.5px dashed var(--color-gray-200);
 	border-radius: 12px;
 	padding: 3.5rem 1.5rem;
 	display: flex;
@@ -30,9 +30,9 @@ defineProps({
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
-	color: #e11d48;
-	background-color: #fff1f2;
-	border: 1px solid #fecdd3;
+	color: var(--color-primary);
+	background-color: var(--color-primary-light);
+	border: 1px solid var(--color-primary-border);
 	padding: 0.25rem 0.75rem;
 	border-radius: 999px;
 }
@@ -41,6 +41,6 @@ defineProps({
 	margin: 0.25rem 0 0;
 	font-size: 0.95rem;
 	font-weight: 500;
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 </style>

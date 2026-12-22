@@ -1,4 +1,5 @@
 <script setup>
+import InfoItem from '@/components/common/InfoItem.vue'
 import { formatDate, formatPrice } from '@/utils/format'
 
 defineProps({
@@ -18,27 +19,21 @@ defineProps({
 			</div>
 
 			<div class="product-info-grid">
-				<div class="info-item">
-					<span class="info-label">Product Name</span>
-					<span class="info-value">{{ product.name }}</span>
-				</div>
+				<InfoItem label="Product Name">{{ product.name }}</InfoItem>
 
-				<div class="info-item">
-					<span class="info-label">Price</span>
-					<span class="info-value price-tag">{{ formatPrice(product.price) }}</span>
-				</div>
+				<InfoItem label="Price"
+					><span class="price-tag">{{ formatPrice(product.price) }}</span></InfoItem
+				>
 
-				<div class="info-item">
-					<span class="info-label">Stock Quantity</span>
-					<span class="info-value stock-tag">
-						{{ product.stock != null ? `${product.stock} units` : '—' }}
-					</span>
-				</div>
+				<InfoItem label="Stock Quantity"
+					><span class="stock-tag">{{
+						product.stock != null ? `${product.stock} units` : '—'
+					}}</span></InfoItem
+				>
 
-				<div class="info-item full-width" v-if="product.created_at">
-					<span class="info-label">Created At</span>
-					<span class="info-value date-text">{{ formatDate(product.created_at) }}</span>
-				</div>
+				<InfoItem v-if="product.created_at" label="Created At" full-width>{{
+					formatDate(product.created_at)
+				}}</InfoItem>
 			</div>
 		</div>
 	</div>
@@ -54,8 +49,8 @@ defineProps({
 }
 
 .product-detail-card {
-	background: #ffffff;
-	border: 1.5px solid #e5e7eb;
+	background: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 12px;
 	padding: 2rem;
 	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
@@ -68,22 +63,22 @@ defineProps({
 		justify-content: space-between;
 		align-items: center;
 		padding-bottom: 1.25rem;
-		border-bottom: 1px solid #f3f4f6;
+		border-bottom: 1px solid var(--color-gray-100);
 		margin-bottom: 1.5rem;
 
 		h1 {
 			margin: 0;
 			font-size: 1.5rem;
 			font-weight: 700;
-			color: #111827;
+			color: var(--color-gray-900);
 			letter-spacing: -0.025em;
 		}
 
 		.product-id-badge {
 			font-size: 0.8rem;
 			font-weight: 600;
-			color: #6b7280;
-			background-color: #f3f4f6;
+			color: var(--color-gray-500);
+			background-color: var(--color-gray-100);
 			padding: 4px 10px;
 			border-radius: 20px;
 		}
@@ -94,44 +89,14 @@ defineProps({
 		grid-template-columns: repeat(2, 1fr);
 		gap: 1.25rem;
 
-		.info-item {
-			display: flex;
-			flex-direction: column;
-			gap: 0.35rem;
+		.price-tag {
+			font-size: 1.25rem;
+			font-weight: 700;
+			color: var(--color-primary);
+		}
 
-			&.full-width {
-				grid-column: span 2;
-			}
-
-			.info-label {
-				font-size: 0.85rem;
-				font-weight: 600;
-				color: #6b7280;
-				text-transform: uppercase;
-				letter-spacing: 0.05em;
-			}
-
-			.info-value {
-				font-size: 1.05rem;
-				font-weight: 600;
-				color: #1f2937;
-
-				&.price-tag {
-					font-size: 1.25rem;
-					font-weight: 700;
-					color: #e11d48;
-				}
-
-				&.stock-tag {
-					color: #059669;
-				}
-
-				&.date-text {
-					font-size: 0.95rem;
-					color: #4b5563;
-					font-weight: 400;
-				}
-			}
+		.stock-tag {
+			color: var(--color-success);
 		}
 	}
 }
@@ -142,10 +107,6 @@ defineProps({
 
 		.product-info-grid {
 			grid-template-columns: 1fr;
-
-			.info-item.full-width {
-				grid-column: span 1;
-			}
 		}
 	}
 }

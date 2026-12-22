@@ -1,17 +1,26 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useList } from '@/composables/useList'
 import OrderCard from '@/components/order/OrderCard.vue'
 import { orderService } from '@/services/order'
-import StatusFilter from '@/components/order/StatusFilter.vue'
-import SearchBox from '@/components/common/SearchBox.vue'
-import SortSelect from '@/components/common/SortSelect.vue'
+import CardGrid from '@/components/common/CardGrid.vue'
 import EmptyCard from '@/components/common/EmptyCard.vue'
+import PageLayout from '@/components/common/PageLayout.vue'
+import SearchBox from '@/components/common/SearchBox.vue'
+import SidebarFilter from '@/components/common/SidebarFilter.vue'
+import SortSelect from '@/components/common/SortSelect.vue'
 
-const orders = ref([])
-const selectedStatusValue = ref(null)
-const searchValue = ref('')
-const sortValue = ref('')
-const hasLoaded = ref(false)
+const {
+	items: orders,
+	hasLoaded,
+	reload,
+	setParam,
+} = useList((params) => orderService.getOrderList(params))
+
+const statusOptions = [
+	{ label: 'Preparation', value: 'preparation' },
+	{ label: 'Cancelled', value: 'cancelled' },
+	{ label: 'Done', value: 'done' },
+]
 
 const sortOptions = [
 	{ label: 'Newest', value: '-created_at' },
@@ -20,30 +29,6 @@ const sortOptions = [
 	{ label: 'Decreasing Table', value: '-table_id' },
 ]
 
-const fetchOrders = async () => {
-	const params = {}
-	if (selectedStatusValue.value) params.status = selectedStatusValue.value
-	if (searchValue.value.trim()) params.table_id = searchValue.value.trim()
-	if (sortValue.value) params.sort = sortValue.value
-	orders.value = await orderService.getOrderList(params)
-	hasLoaded.value = true
-}
-
-const handleStatus = async (status) => {
-	selectedStatusValue.value = status
-	await fetchOrders()
-}
-
-const handleSearch = async (value) => {
-	searchValue.value = value
-	await fetchOrders()
-}
-
-const handleSort = async (value) => {
-	sortValue.value = value
-	await fetchOrders()
-}
-
 async function setStatusDone(orderId) {
 	const success = await orderService.setOrderDone(orderId)
 
@@ -51,7 +36,7 @@ async function setStatusDone(orderId) {
 		const order = orders.value.find((o) => o.id === orderId)
 		if (order) order.status = 'done'
 	}
-	await fetchOrders()
+	await reload()
 }
 
 async function setStatusCancel(orderId) {
@@ -61,171 +46,60 @@ async function setStatusCancel(orderId) {
 		const order = orders.value.find((o) => o.id === orderId)
 		if (order) order.status = 'cancelled'
 	}
-	await fetchOrders()
+	await reload()
 }
-
-onMounted(fetchOrders)
 </script>
 
 <template>
-	<div class="kitchen-container">
-		<div class="kitchen-wrapper">
-			<div class="kitchen-header">
-				<div class="header-left">
-					<h1>Orders</h1>
-					<span class="order-count">{{ orders.length }}</span>
-				</div>
+	<PageLayout title="Orders" scrollable>
+		<template #title-extra>
+			<span class="order-count">{{ orders.length }}</span>
+		</template>
 
-				<div class="toolbar">
-					<SearchBox
-						placeholder="Search by table id..."
-						label="Search orders"
-						@search="handleSearch"
-					/>
-					<SortSelect :options="sortOptions" label="Sort orders" @sort="handleSort" />
-				</div>
-			</div>
+		<template #toolbar>
+			<SearchBox
+				placeholder="Search by table id..."
+				label="Search orders"
+				@search="(value) => setParam('table_id', value)"
+			/>
+			<SortSelect
+				:options="sortOptions"
+				label="Sort orders"
+				@sort="(value) => setParam('sort', value)"
+			/>
+		</template>
 
-			<div class="content-layout">
-				<aside class="sidebar-section">
-					<StatusFilter @select="handleStatus" />
-				</aside>
+		<template #sidebar>
+			<SidebarFilter
+				title="Statuses"
+				all-label="All Statuses"
+				:options="statusOptions"
+				@select="(value) => setParam('status', value)"
+			/>
+		</template>
 
-				<main class="orders-scroll-area">
-					<div v-if="orders.length > 0" class="orders-grid">
-						<OrderCard
-							v-for="order in orders"
-							:key="order.id"
-							:order="order"
-							@done="setStatusDone"
-							@cancel="setStatusCancel"
-						/>
-					</div>
+		<CardGrid v-if="orders.length > 0">
+			<OrderCard
+				v-for="order in orders"
+				:key="order.id"
+				:order="order"
+				@done="setStatusDone"
+				@cancel="setStatusCancel"
+			/>
+		</CardGrid>
 
-					<EmptyCard v-else-if="hasLoaded" />
-				</main>
-			</div>
-		</div>
-	</div>
+		<EmptyCard v-else-if="hasLoaded" />
+	</PageLayout>
 </template>
 
 <style scoped>
-.kitchen-container {
-	min-height: calc(100vh - 70px);
-	display: flex;
-	justify-content: center;
-	padding: 2.5rem 1.5rem;
-	background-color: #f9fafb;
-	box-sizing: border-box;
-}
-
-.kitchen-wrapper {
-	width: 100%;
-	max-width: 1200px;
-	display: flex;
-	flex-direction: column;
-	gap: 1.5rem;
-}
-
-.kitchen-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 1rem;
-}
-
-.header-left {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.kitchen-header h1 {
-	font-size: 2rem;
-	font-weight: 700;
-	color: #111827;
-	margin: 0;
-	letter-spacing: -0.025em;
-}
-
 .order-count {
 	padding: 3px 11px;
+	border: 1px solid var(--color-primary-border);
 	border-radius: 999px;
-	background: #fff1f2;
-	color: #e11d48;
-	border: 1px solid #fecdd3;
+	background: var(--color-primary-light);
+	color: var(--color-primary);
 	font-size: 0.85rem;
 	font-weight: 700;
-}
-
-.toolbar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0.75rem;
-}
-
-/* Two-column layout: StatusFilter on left, orders on right */
-.content-layout {
-	display: flex;
-	gap: 2rem;
-	align-items: flex-start;
-}
-
-.sidebar-section {
-	flex-shrink: 0;
-}
-
-.orders-scroll-area {
-	flex: 1;
-	min-width: 0;
-	max-height: calc(100vh - 220px);
-	overflow-y: auto;
-	padding-right: 6px;
-	padding-bottom: 1rem;
-}
-
-.orders-scroll-area::-webkit-scrollbar {
-	width: 6px;
-}
-
-.orders-scroll-area::-webkit-scrollbar-track {
-	background: #f1f5f9;
-	border-radius: 4px;
-}
-
-.orders-scroll-area::-webkit-scrollbar-thumb {
-	background: #cbd5e1;
-	border-radius: 4px;
-}
-
-.orders-scroll-area::-webkit-scrollbar-thumb:hover {
-	background: #94a3b8;
-}
-
-.orders-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-	gap: 1.25rem;
-}
-
-@media (max-width: 768px) {
-	.toolbar {
-		width: 100%;
-	}
-
-	.content-layout {
-		flex-direction: column;
-	}
-
-	.sidebar-section {
-		width: 100%;
-	}
-
-	.orders-scroll-area {
-		width: 100%;
-		max-height: none;
-	}
 }
 </style>

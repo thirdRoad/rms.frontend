@@ -33,24 +33,24 @@ defineProps({
 	gap: 0.2rem;
 	min-width: 220px;
 	padding: 0.9rem 1.25rem;
-	background-color: #ffffff;
-	border: 1.5px solid #e5e7eb;
-	border-left: 4px solid #22c55e;
+	background-color: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
+	border-left: 4px solid var(--color-success-bright);
 	border-radius: 10px;
 	box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
 }
 
 .toast.error {
-	border-left-color: #ef4444;
+	border-left-color: var(--color-danger);
 }
 
 .toast strong {
 	font-size: 0.95rem;
-	color: #111827;
+	color: var(--color-gray-900);
 }
 
 .toast span {
 	font-size: 0.875rem;
-	color: #4b5563;
+	color: var(--color-gray-600);
 }
 </style>

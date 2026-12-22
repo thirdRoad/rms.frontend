@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { tableService } from '@/services/table'
 import { orderService } from '@/services/order'
 import { authService } from '@/services/auth'
+import BackButton from '@/components/common/BackButton.vue'
+import PageLayout from '@/components/common/PageLayout.vue'
 import TableDetail from '@/components/table/TableDetail.vue'
 import ChangeTable from '@/components/table/ChangeTable.vue'
 import OrderForm from '@/components/order/OrderForm.vue'
@@ -55,72 +57,39 @@ watch(
 </script>
 
 <template>
-	<div class="table-detail-view">
-		<div class="view-wrapper">
-			<div class="actions-header">
-				<button class="back-btn" @click="router.push({ name: 'tables' })">← Back to Tables</button>
-			</div>
+	<PageLayout>
+		<template #back>
+			<BackButton :to="{ name: 'tables' }">Back to Tables</BackButton>
+		</template>
 
+		<div v-if="table" class="panels">
 			<TableDetail
-				v-if="table"
 				:table="table"
 				@order="activePanel = 'order'"
 				@change-table="activePanel = 'change-table'"
 			/>
 
 			<OrderForm
-				v-if="table && activePanel === 'order'"
+				v-if="activePanel === 'order'"
 				:loading="isCreating"
 				@submit="createOrder"
 				@cancel="activePanel = null"
 			/>
 
 			<ChangeTable
-				v-if="table && activePanel === 'change-table'"
+				v-if="activePanel === 'change-table'"
 				:table-id="table.id"
 				@moved="handleMoved"
 				@cancel="activePanel = null"
 			/>
 		</div>
-	</div>
+	</PageLayout>
 </template>
 
 <style scoped>
-.table-detail-view {
-	min-height: calc(100vh - 70px);
-	display: flex;
-	justify-content: center;
-	padding: 2.5rem 1.5rem;
-	background-color: #f9fafb;
-	box-sizing: border-box;
-}
-
-.view-wrapper {
-	width: 100%;
-	max-width: 1200px;
+.panels {
 	display: flex;
 	flex-direction: column;
 	gap: 1.25rem;
-}
-
-.actions-header {
-	display: flex;
-	align-items: center;
-	justify-content: flex-start;
-}
-
-.back-btn {
-	background: none;
-	border: none;
-	color: #4b5563;
-	font-weight: 600;
-	font-size: 0.95rem;
-	cursor: pointer;
-	padding: 0;
-	transition: color 0.2s ease;
-}
-
-.back-btn:hover {
-	color: #111827;
 }
 </style>

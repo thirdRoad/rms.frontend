@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { productService } from '@/services/product'
+import AppButton from '@/components/common/AppButton.vue'
+import CardGrid from '@/components/common/CardGrid.vue'
 import ProductCard from '@/components/product/ProductCard.vue'
 import SelectedProduct from '@/components/order/SelectedProduct.vue'
 
@@ -65,14 +67,14 @@ const onSubmit = () => {
 			<!-- Right: menu -->
 			<div class="product-list-section">
 				<h3 class="section-title">Menu Items</h3>
-				<div class="products-grid">
+				<CardGrid class="products-grid" :min-width="200">
 					<ProductCard
 						v-for="product in products"
 						:key="product.id"
 						:product="product"
 						@click="selectProduct(product)"
 					/>
-				</div>
+				</CardGrid>
 			</div>
 		</div>
 
@@ -90,19 +92,15 @@ const onSubmit = () => {
 					<span class="item-qty">
 						Quantity: <strong>{{ item.quantity }}</strong>
 					</span>
-					<button class="remove-btn" @click="removeOrderItem(item.product_id)">Remove</button>
+					<AppButton variant="danger" @click="removeOrderItem(item.product_id)">Remove</AppButton>
 				</div>
 			</div>
 
 			<div class="form-actions">
-				<button class="cancel-btn" @click="emit('cancel')">Cancel</button>
-				<button
-					class="submit-order-btn"
-					:disabled="orderItems.length === 0 || loading"
-					@click="onSubmit"
-				>
+				<AppButton variant="secondary" class="cancel" @click="emit('cancel')">Cancel</AppButton>
+				<AppButton class="submit" :disabled="orderItems.length === 0 || loading" @click="onSubmit">
 					{{ loading ? 'Creating...' : 'Create Order' }}
-				</button>
+				</AppButton>
 			</div>
 		</div>
 	</div>
@@ -125,21 +123,21 @@ const onSubmit = () => {
 .selected-product-section,
 .product-list-section,
 .order-items-card {
-	background: #ffffff;
+	background: var(--color-white);
 	padding: 1.75rem;
 	border-radius: 12px;
-	border: 1.5px solid #e5e7eb;
+	border: 1.5px solid var(--color-gray-200);
 	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
 .select-prompt {
 	text-align: center;
 	padding: 3rem 1rem;
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 
 .select-prompt h3 {
-	color: #111827;
+	color: var(--color-gray-900);
 	font-size: 1.15rem;
 	margin: 0 0 0.5rem;
 }
@@ -154,13 +152,10 @@ const onSubmit = () => {
 	margin-bottom: 1.25rem;
 	font-size: 1.15rem;
 	font-weight: 700;
-	color: #111827;
+	color: var(--color-gray-900);
 }
 
 .products-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-	gap: 1rem;
 	max-height: 450px;
 	overflow-y: auto;
 	padding-right: 4px;
@@ -171,12 +166,12 @@ const onSubmit = () => {
 	margin-bottom: 1.25rem;
 	font-size: 1.25rem;
 	font-weight: 700;
-	color: #111827;
+	color: var(--color-gray-900);
 }
 
 .empty-order {
 	text-align: center;
-	color: #6b7280;
+	color: var(--color-gray-500);
 	padding: 1rem 0;
 }
 
@@ -194,36 +189,19 @@ const onSubmit = () => {
 	justify-content: space-between;
 	align-items: center;
 	padding: 0.75rem 1rem;
-	background-color: #f9fafb;
-	border: 1px solid #e5e7eb;
+	background-color: var(--color-gray-50);
+	border: 1px solid var(--color-gray-200);
 	border-radius: 8px;
 }
 
 .item-name {
 	font-weight: 600;
-	color: #1f2937;
+	color: var(--color-gray-800);
 }
 
 .item-qty {
-	color: #4b5563;
+	color: var(--color-gray-600);
 	font-size: 0.9rem;
-}
-
-.remove-btn {
-	background-color: #fef2f2;
-	color: #dc2626;
-	border: 1px solid #fecaca;
-	padding: 0.35rem 0.75rem;
-	border-radius: 6px;
-	font-size: 0.85rem;
-	font-weight: 600;
-	cursor: pointer;
-	transition: all 0.2s ease;
-}
-
-.remove-btn:hover {
-	background-color: #dc2626;
-	color: #ffffff;
 }
 
 .form-actions {
@@ -231,39 +209,12 @@ const onSubmit = () => {
 	gap: 0.75rem;
 }
 
-.form-actions button {
-	padding: 0.85rem;
-	font-size: 1rem;
-	font-weight: 600;
-	border: none;
-	border-radius: 8px;
-	cursor: pointer;
-	transition: background-color 0.2s ease-in-out;
-}
-
-.cancel-btn {
+.cancel {
 	flex: 1;
-	background-color: #f3f4f6;
-	color: #374151;
 }
 
-.cancel-btn:hover {
-	background-color: #e5e7eb;
-}
-
-.submit-order-btn {
+.submit {
 	flex: 2;
-	color: #ffffff;
-	background-color: #e11d48;
-}
-
-.submit-order-btn:hover {
-	background-color: #be123c;
-}
-
-.submit-order-btn:disabled {
-	background-color: #d1d5db;
-	cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
