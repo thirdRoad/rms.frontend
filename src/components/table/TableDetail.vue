@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
 	table: {
 		type: Object,
 		required: true,
@@ -7,6 +9,9 @@ defineProps({
 })
 
 const emit = defineEmits(['order', 'change-table'])
+
+// Only an occupied table has an open check to move
+const isOccupied = computed(() => String(props.table.status).toLowerCase() === 'occupied')
 </script>
 
 <template>
@@ -24,7 +29,9 @@ const emit = defineEmits(['order', 'change-table'])
 		<div class="table-actions">
 			<button class="order-btn" @click="emit('order')">Place Order</button>
 
-			<button class="change-table-btn" @click="emit('change-table')">Change Table</button>
+			<button v-if="isOccupied" class="change-table-btn" @click="emit('change-table')">
+				Change Table
+			</button>
 		</div>
 	</div>
 </template>

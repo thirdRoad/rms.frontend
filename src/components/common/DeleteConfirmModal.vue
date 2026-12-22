@@ -12,6 +12,18 @@ defineProps({
 		type: String,
 		default: 'Delete Item?',
 	},
+	action: {
+		type: String,
+		default: 'delete',
+	},
+	confirmLabel: {
+		type: String,
+		default: 'Delete',
+	},
+	cancelLabel: {
+		type: String,
+		default: 'Cancel',
+	},
 })
 
 const emit = defineEmits(['confirm', 'cancel'])
@@ -27,15 +39,16 @@ const emit = defineEmits(['confirm', 'cancel'])
 			<h2>{{ title }}</h2>
 
 			<p>
-				Are you sure you want to delete
-				<strong>{{ itemName }}</strong
+				Are you sure you want to {{ action }} <strong>{{ itemName }}</strong
 				>? This action cannot be undone.
 			</p>
 
 			<div class="modal-actions">
-				<button type="button" class="cancel-btn" @click="emit('cancel')">Cancel</button>
+				<button type="button" class="cancel-btn" @click="emit('cancel')">{{ cancelLabel }}</button>
 
-				<button type="button" class="delete-btn" @click="emit('confirm')">Delete</button>
+				<button type="button" class="delete-btn" @click="emit('confirm')">
+					{{ confirmLabel }}
+				</button>
 			</div>
 		</div>
 	</div>

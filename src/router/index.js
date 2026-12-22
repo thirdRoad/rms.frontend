@@ -10,7 +10,8 @@ import KitchenView from '@/views/kitchen/KitchenView.vue'
 import ModerationView from '@/views/moderation/ModerationView.vue'
 import UsersView from '@/views/moderation/UsersView.vue'
 import UserDetailView from '@/views/moderation/UserDetailView.vue'
-import EmptyView from '@/views/common/EmptyView.vue'
+import CheckView from '@/views/check/CheckView.vue'
+import CheckDetailView from '@/views/check/CheckDetailView.vue'
 
 const router = createRouter({
 	history: createWebHistory(import.meta.env.BASE_URL),
@@ -95,11 +96,17 @@ const router = createRouter({
 			meta: { requiresAuth: true, showAppNavbar: true },
 		},
 
-		// Cash
+		// Check
 		{
-			path: '/cash',
-			name: 'cash',
-			component: EmptyView,
+			path: '/check',
+			name: 'check',
+			component: CheckView,
+			meta: { requiresAuth: true, showAppNavbar: true },
+		},
+		{
+			path: '/check/:tableId',
+			name: 'check-detail',
+			component: CheckDetailView,
 			meta: { requiresAuth: true, showAppNavbar: true },
 		},
 
