@@ -1,11 +1,21 @@
 <script setup>
-import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
 
 const route = useRoute()
+const router = useRouter()
+const { loadUser, hasRole } = useAuth()
 
 // Keep "Moderation" highlighted on its sub pages too
 const isModerationActive = computed(() => route.path.startsWith('/moderation'))
+
+const canSee = (name) => {
+	const { roles } = router.resolve({ name }).meta
+	return !roles || hasRole(roles)
+}
+
+onMounted(loadUser)
 </script>
 
 <template>
@@ -17,10 +27,12 @@ const isModerationActive = computed(() => route.path.startsWith('/moderation'))
 
 			<ul class="nav-routes">
 				<li><RouterLink :to="{ name: 'home' }">Home</RouterLink></li>
-				<li><RouterLink :to="{ name: 'tables' }">Tables</RouterLink></li>
-				<li><RouterLink :to="{ name: 'products' }">Products</RouterLink></li>
-				<li><RouterLink :to="{ name: 'kitchen' }">Kitchen</RouterLink></li>
-				<li class="has-dropdown">
+				<li v-if="canSee('tables')"><RouterLink :to="{ name: 'tables' }">Tables</RouterLink></li>
+				<li v-if="canSee('products')">
+					<RouterLink :to="{ name: 'products' }">Products</RouterLink>
+				</li>
+				<li v-if="canSee('kitchen')"><RouterLink :to="{ name: 'kitchen' }">Kitchen</RouterLink></li>
+				<li v-if="canSee('moderation')" class="has-dropdown">
 					<RouterLink
 						:to="{ name: 'moderation' }"
 						:class="{ 'router-link-active': isModerationActive }"
@@ -34,7 +46,7 @@ const isModerationActive = computed(() => route.path.startsWith('/moderation'))
 						</li>
 					</ul>
 				</li>
-				<li><RouterLink :to="{ name: 'check' }">Check</RouterLink></li>
+				<li v-if="canSee('check')"><RouterLink :to="{ name: 'check' }">Check</RouterLink></li>
 				<li><RouterLink :to="{ name: 'logout' }">Logout</RouterLink></li>
 			</ul>
 		</nav>
