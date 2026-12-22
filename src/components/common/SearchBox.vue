@@ -60,8 +60,8 @@ const clear = () => {
 .search-input-group {
 	display: flex;
 	align-items: center;
-	background-color: #ffffff;
-	border: 1.5px solid #e5e7eb;
+	background-color: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 8px;
 	overflow: hidden;
 	transition:
@@ -69,8 +69,8 @@ const clear = () => {
 		box-shadow 0.2s ease;
 
 	&:focus-within {
-		border-color: #e11d48;
-		box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1);
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}
 
 	input[type='search'] {
@@ -78,12 +78,12 @@ const clear = () => {
 		outline: none;
 		padding: 0.65rem 0.9rem;
 		font-size: 0.9rem;
-		color: #1f2937;
+		color: var(--color-gray-800);
 		background: transparent;
 		min-width: 200px;
 
 		&::placeholder {
-			color: #9ca3af;
+			color: var(--color-gray-400);
 		}
 
 		&::-webkit-search-cancel-button {
@@ -95,26 +95,26 @@ const clear = () => {
 .search-btn {
 	padding: 0.65rem 1rem;
 	border: none;
-	background-color: #e11d48;
-	color: #ffffff;
+	background-color: var(--color-primary);
+	color: var(--color-white);
 	font-size: 0.875rem;
 	font-weight: 600;
 	cursor: pointer;
 	transition: background-color 0.2s ease;
 
 	&:hover {
-		background-color: #be123c;
+		background-color: var(--color-primary-dark);
 	}
 
 	&:active {
-		background-color: #9f1239;
+		background-color: var(--color-primary-darker);
 	}
 }
 
 .clear-btn {
 	font-size: 0.85rem;
 	font-weight: 600;
-	color: #6b7280;
+	color: var(--color-gray-500);
 	background: none;
 	border: none;
 	padding: 0.35rem 0.4rem;
@@ -125,8 +125,8 @@ const clear = () => {
 		background-color 0.2s ease;
 
 	&:hover {
-		color: #e11d48;
-		background-color: #fff1f2;
+		color: var(--color-primary);
+		background-color: var(--color-primary-light);
 	}
 }
 

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { formatPrice } from '@/utils/format'
+import AppButton from '@/components/common/AppButton.vue'
 import CheckProductRow from './CheckProductRow.vue'
 
 defineProps({
@@ -29,7 +30,7 @@ const onAdd = () => {
 				</option>
 			</select>
 			<input v-model.number="quantity" type="number" min="1" required />
-			<button class="primary">Add</button>
+			<AppButton type="submit">Add</AppButton>
 		</form>
 
 		<p v-if="check.products.length === 0" class="muted">No products yet.</p>
@@ -61,8 +62,8 @@ const onAdd = () => {
 
 <style scoped>
 .card {
-	background: #ffffff;
-	border: 1.5px solid #e5e7eb;
+	background: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 12px;
 	padding: 1.5rem;
 }
@@ -76,9 +77,9 @@ form {
 select,
 input {
 	padding: 0.7rem 1rem;
-	border: 1.5px solid #e5e7eb;
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 8px;
-	background: #f9fafb;
+	background: var(--color-gray-50);
 	outline: none;
 }
 
@@ -93,24 +94,7 @@ input {
 
 select:focus,
 input:focus {
-	border-color: #e11d48;
-}
-
-button {
-	padding: 0.5rem 0.8rem;
-	border: none;
-	border-radius: 8px;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.primary {
-	background: #e11d48;
-	color: #ffffff;
-}
-
-.primary:hover {
-	background: #be123c;
+	border-color: var(--color-primary);
 }
 
 ul {
@@ -120,7 +104,7 @@ ul {
 }
 
 .muted {
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 
 .total {
@@ -133,13 +117,13 @@ ul {
 .cancelled h3 {
 	margin: 1.5rem 0 0.5rem;
 	font-size: 0.95rem;
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 
 .cancelled p {
 	display: flex;
 	justify-content: space-between;
 	margin: 0.25rem 0;
-	color: #9ca3af;
+	color: var(--color-gray-400);
 }
 </style>

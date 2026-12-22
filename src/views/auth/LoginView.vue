@@ -102,21 +102,21 @@ const handleLogin = async (data) => {
 	margin: 0;
 	font-size: 1.5rem;
 	font-weight: 700;
-	color: #111827;
+	color: var(--color-gray-900);
 }
 
 .brand-header p {
 	margin-top: 0.4rem;
 	font-size: 0.875rem;
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 
 .error-message {
 	margin-top: 1.25rem;
 	padding: 0.75rem 1rem;
-	background-color: #fef2f2;
-	border: 1px solid #fecaca;
-	color: #dc2626;
+	background-color: var(--color-danger-light);
+	border: 1px solid var(--color-danger-border);
+	color: var(--color-danger);
 	border-radius: 8px;
 	font-size: 0.875rem;
 	display: flex;

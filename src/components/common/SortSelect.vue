@@ -45,9 +45,9 @@ const sort = () => {
 select {
 	padding: 0.65rem 0.9rem;
 	font-size: 0.9rem;
-	color: #1f2937;
-	background-color: #ffffff;
-	border: 1.5px solid #e5e7eb;
+	color: var(--color-gray-800);
+	background-color: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 8px;
 	outline: none;
 	cursor: pointer;
@@ -56,8 +56,8 @@ select {
 		box-shadow 0.2s ease;
 
 	&:focus {
-		border-color: #e11d48;
-		box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1);
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}
 }
 

@@ -1,4 +1,6 @@
 <script setup>
+import StatusBadge from '@/components/common/StatusBadge.vue'
+
 defineProps({
 	table: {
 		type: Object,
@@ -11,17 +13,15 @@ defineProps({
 	<div class="table-card">
 		<div class="card-top">
 			<span class="table-title">Table #{{ table.id }}</span>
-			<span class="status-badge" :class="table.status">
-				{{ table.status }}
-			</span>
+			<StatusBadge :status="table.status" />
 		</div>
 	</div>
 </template>
 
 <style scoped>
 .table-card {
-	background: #ffffff;
-	border: 1.5px solid #e5e7eb;
+	background: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 12px;
 	padding: 1.5rem;
 	display: flex;
@@ -33,9 +33,9 @@ defineProps({
 }
 
 .table-card:hover {
-	border-color: #e11d48;
+	border-color: var(--color-primary);
 	transform: translateY(-2px);
-	box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.1);
+	box-shadow: 0 10px 20px -5px color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 
 .card-top {
@@ -48,31 +48,6 @@ defineProps({
 .table-title {
 	font-size: 1.1rem;
 	font-weight: 700;
-	color: #1f2937;
-}
-
-.status-badge {
-	font-size: 0.75rem;
-	font-weight: 600;
-	padding: 4px 10px;
-	border-radius: 20px;
-	background-color: #f3f4f6;
-	color: #4b5563;
-	text-transform: capitalize;
-}
-
-.status-badge.available {
-	background-color: #ecfdf5;
-	color: #059669;
-}
-
-.status-badge.occupied {
-	background-color: #fff1f2;
-	color: #e11d48;
-}
-
-.status-badge.reserved {
-	background-color: #fffbeb;
-	color: #d97706;
+	color: var(--color-gray-800);
 }
 </style>

@@ -47,21 +47,21 @@ const emit = defineEmits(['done', 'cancel'])
 	display: flex;
 	flex-direction: column;
 	padding: 14px 16px;
-	background: #ffffff;
-	border: 1px solid #e5e7eb;
+	background: var(--color-white);
+	border: 1px solid var(--color-gray-200);
 	border-radius: 10px;
 }
 
 .status-preparation {
-	border-left: 4px solid #f59e0b;
+	border-left: 4px solid var(--color-warning-bright);
 }
 
 .status-done {
-	border-left: 4px solid #22c55e;
+	border-left: 4px solid var(--color-success-bright);
 }
 
 .status-cancelled {
-	border-left: 4px solid #e11d48;
+	border-left: 4px solid var(--color-primary);
 }
 
 .order-meta {
@@ -69,12 +69,12 @@ const emit = defineEmits(['done', 'cancel'])
 	flex-direction: column;
 	align-items: flex-end;
 	font-size: 0.8rem;
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 
 .order-meta span:first-child {
 	font-weight: 600;
-	color: #111827;
+	color: var(--color-gray-900);
 }
 
 .order-items {
@@ -86,9 +86,9 @@ const emit = defineEmits(['done', 'cancel'])
 
 .order-items li {
 	padding: 6px 0;
-	border-bottom: 1px dashed #e5e7eb;
+	border-bottom: 1px dashed var(--color-gray-200);
 	font-size: 0.95rem;
-	color: #1f2937;
+	color: var(--color-gray-800);
 }
 
 .order-items li:last-child {
@@ -106,25 +106,25 @@ const emit = defineEmits(['done', 'cancel'])
 	padding: 4px 12px;
 	font-size: 0.8rem;
 	font-weight: 500;
-	border: 1px solid #e5e7eb;
+	border: 1px solid var(--color-gray-200);
 	border-radius: 6px;
-	background: #ffffff;
-	color: #4b5563;
+	background: var(--color-white);
+	color: var(--color-gray-600);
 	cursor: pointer;
 	transition: background-color 0.15s ease;
 }
 
 .btn-done:hover,
 .btn-done.active {
-	background: #22c55e;
-	border-color: #22c55e;
-	color: #ffffff;
+	background: var(--color-success-bright);
+	border-color: var(--color-success-bright);
+	color: var(--color-white);
 }
 
 .btn-cancel:hover,
 .btn-cancel.active {
-	background: #e11d48;
-	border-color: #e11d48;
-	color: #ffffff;
+	background: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-white);
 }
 </style>

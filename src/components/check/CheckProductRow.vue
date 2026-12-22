@@ -73,7 +73,7 @@ li {
 	gap: 0.75rem;
 	align-items: center;
 	padding: 0.85rem 0;
-	border-bottom: 1px dashed #e5e7eb;
+	border-bottom: 1px dashed var(--color-gray-200);
 }
 
 .product {
@@ -83,12 +83,12 @@ li {
 }
 
 small {
-	color: #6b7280;
+	color: var(--color-gray-500);
 }
 
 b {
 	text-align: right;
-	color: #e11d48;
+	color: var(--color-primary);
 }
 
 .stepper {
@@ -101,9 +101,9 @@ button,
 input {
 	width: 32px;
 	height: 32px;
-	border: 1.5px solid #e5e7eb;
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 8px;
-	background: #ffffff;
+	background: var(--color-white);
 	box-sizing: border-box;
 }
 
@@ -119,7 +119,7 @@ button:disabled {
 
 input {
 	width: 56px;
-	background: #f9fafb;
+	background: var(--color-gray-50);
 	text-align: center;
 	outline: none;
 	appearance: textfield;
@@ -131,28 +131,28 @@ input::-webkit-inner-spin-button {
 }
 
 input:focus {
-	border-color: #e11d48;
+	border-color: var(--color-primary);
 }
 
 .ok {
-	background: #ecfdf5;
-	border-color: #a7f3d0;
-	color: #059669;
+	background: var(--color-success-light);
+	border-color: var(--color-success-border);
+	color: var(--color-success);
 }
 
 .no {
-	background: #fef2f2;
-	border-color: #fecaca;
-	color: #dc2626;
+	background: var(--color-danger-light);
+	border-color: var(--color-danger-border);
+	color: var(--color-danger);
 }
 
 .remove {
 	border-color: transparent;
 	background: none;
-	color: #9ca3af;
+	color: var(--color-gray-400);
 }
 
 .remove:hover {
-	color: #dc2626;
+	color: var(--color-danger);
 }
 </style>

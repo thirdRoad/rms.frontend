@@ -20,8 +20,8 @@ defineProps({
 
 <style scoped>
 .product-card {
-	background: #ffffff;
-	border: 1.5px solid #e5e7eb;
+	background: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 12px;
 	padding: 1.5rem;
 	display: flex;
@@ -32,9 +32,9 @@ defineProps({
 }
 
 .product-card:hover {
-	border-color: #e11d48;
+	border-color: var(--color-primary);
 	transform: translateY(-2px);
-	box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.1);
+	box-shadow: 0 10px 20px -5px color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 
 .product-card__info {
@@ -48,13 +48,13 @@ defineProps({
 	margin: 0;
 	font-size: 1.1rem;
 	font-weight: 600;
-	color: #1f2937;
+	color: var(--color-gray-800);
 }
 
 .product-card__info .price {
 	margin: 0;
 	font-size: 1rem;
 	font-weight: 700;
-	color: #e11d48;
+	color: var(--color-primary);
 }
 </style>

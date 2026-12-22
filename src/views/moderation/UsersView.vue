@@ -1,22 +1,32 @@
 <script setup>
 import UserCard from '@/components/user/UserCard.vue'
-import RoleFilter from '@/components/user/RoleFilter.vue'
 import CreateUserModal from '@/components/user/CreateUserModal.vue'
-import SearchBox from '@/components/common/SearchBox.vue'
-import SortSelect from '@/components/common/SortSelect.vue'
+import AppButton from '@/components/common/AppButton.vue'
+import CardGrid from '@/components/common/CardGrid.vue'
 import EmptyCard from '@/components/common/EmptyCard.vue'
+import PageLayout from '@/components/common/PageLayout.vue'
+import SearchBox from '@/components/common/SearchBox.vue'
+import SidebarFilter from '@/components/common/SidebarFilter.vue'
+import SortSelect from '@/components/common/SortSelect.vue'
 import { userService } from '@/services/user'
-import { ref, onMounted } from 'vue'
+import { roleService } from '@/services/role'
+import { useList } from '@/composables/useList'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 
-const users = ref([])
-const hasLoaded = ref(false)
+const {
+	items: users,
+	hasLoaded,
+	reload,
+	setParam,
+} = useList((params) => userService.getUserList(params))
+const roles = ref([])
 const showCreateModal = ref(false)
 const isCreating = ref(false)
 
-const selectedRoleId = ref(null)
-const searchValue = ref('')
-const sortValue = ref('')
+const roleOptions = computed(() =>
+	roles.value.map((role) => ({ label: role.name, value: role.id })),
+)
 
 const sortOptions = [
 	{ label: 'Newest', value: '-created_at' },
@@ -29,40 +39,18 @@ const sortOptions = [
 	{ label: 'Email (Z-A)', value: '-email' },
 ]
 
-const fetchUsers = async () => {
-	const params = {}
-	if (selectedRoleId.value) params.role = selectedRoleId.value
-	if (searchValue.value) params.display_name = searchValue.value
-	if (sortValue.value) params.sort = sortValue.value
-	users.value = await userService.getUserList(params)
-	hasLoaded.value = true
+const fetchRoles = async () => {
+	roles.value = await roleService.getRoleList()
 }
 
-onMounted(() => {
-	fetchUsers()
-})
-
-const filterByRole = async (roleId) => {
-	selectedRoleId.value = roleId
-	await fetchUsers()
-}
-
-const handleSearch = async (value) => {
-	searchValue.value = value
-	await fetchUsers()
-}
-
-const handleSort = async (value) => {
-	sortValue.value = value
-	await fetchUsers()
-}
+onMounted(fetchRoles)
 
 async function createUser(data) {
 	isCreating.value = true
 
 	try {
 		await userService.createUser(data)
-		await fetchUsers()
+		await reload()
 		showCreateModal.value = false
 	} catch (error) {
 		console.error(error)
@@ -73,48 +61,45 @@ async function createUser(data) {
 </script>
 
 <template>
-	<div class="users-container">
-		<div class="users-wrapper">
-			<div class="page-header">
-				<div class="header-titles">
-					<h1>User Management</h1>
-					<p v-if="hasLoaded">{{ users.length }} users</p>
-				</div>
+	<PageLayout title="User Management" :subtitle="hasLoaded ? `${users.length} users` : ''">
+		<template #toolbar>
+			<SearchBox
+				placeholder="Search by displayname..."
+				label="Search users"
+				@search="(value) => setParam('display_name', value)"
+			/>
+			<SortSelect
+				:options="sortOptions"
+				label="Sort users"
+				@sort="(value) => setParam('sort', value)"
+			/>
+		</template>
 
-				<div class="toolbar">
-					<SearchBox
-						placeholder="Search by displayname..."
-						label="Search users"
-						@search="handleSearch"
-					/>
-					<SortSelect :options="sortOptions" label="Sort users" @sort="handleSort" />
-				</div>
+		<template #actions>
+			<AppButton @click="showCreateModal = true">Add User</AppButton>
+			<AppButton variant="secondary">Add Role</AppButton>
+		</template>
 
-				<div class="actions">
-					<button class="action-btn" @click="showCreateModal = true">Add User</button>
-					<button class="action-btn secondary">Add Role</button>
-				</div>
-			</div>
+		<template #sidebar>
+			<SidebarFilter
+				title="Roles"
+				all-label="All Roles"
+				:options="roleOptions"
+				@select="(value) => setParam('role', value)"
+			/>
+		</template>
 
-			<div class="content-layout">
-				<RoleFilter @role="filterByRole" />
+		<CardGrid v-if="users.length > 0">
+			<RouterLink
+				v-for="user in users"
+				:key="user.id"
+				:to="{ name: 'user-detail', params: { id: user.id } }"
+			>
+				<UserCard :user="user" />
+			</RouterLink>
+		</CardGrid>
 
-				<main class="users-main">
-					<div v-if="users.length > 0" class="users-grid">
-						<RouterLink
-							v-for="user in users"
-							:key="user.id"
-							:to="{ name: 'user-detail', params: { id: user.id } }"
-							class="user-card-link"
-						>
-							<UserCard :user="user" />
-						</RouterLink>
-					</div>
-
-					<EmptyCard v-else-if="hasLoaded" />
-				</main>
-			</div>
-		</div>
+		<EmptyCard v-else-if="hasLoaded" />
 
 		<CreateUserModal
 			:show="showCreateModal"
@@ -122,119 +107,5 @@ async function createUser(data) {
 			@submit="createUser"
 			@close="showCreateModal = false"
 		/>
-	</div>
+	</PageLayout>
 </template>
-
-<style scoped>
-.users-container {
-	min-height: calc(100vh - 70px);
-	display: flex;
-	justify-content: center;
-	padding: 2.5rem 1.5rem;
-	background-color: #f9fafb;
-	box-sizing: border-box;
-}
-
-.users-wrapper {
-	width: 100%;
-	max-width: 1200px;
-	display: flex;
-	flex-direction: column;
-	gap: 1.5rem;
-}
-
-.page-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 1rem;
-}
-
-.action-btn {
-	padding: 0.7rem 1.25rem;
-	border: none;
-	border-radius: 8px;
-	background-color: #e11d48;
-	color: #ffffff;
-	font-size: 0.9rem;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.2s ease;
-}
-
-.action-btn:hover {
-	background-color: #be123c;
-}
-
-.toolbar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0.6rem;
-}
-
-.actions {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.action-btn.secondary {
-	background-color: #ffffff;
-	color: #374151;
-	border: 1.5px solid #e5e7eb;
-}
-
-.action-btn.secondary:hover {
-	background-color: #f3f4f6;
-	border-color: #d1d5db;
-}
-
-.page-header h1 {
-	font-size: 2rem;
-	font-weight: 700;
-	color: #111827;
-	margin: 0;
-	letter-spacing: -0.025em;
-}
-
-.page-header p {
-	font-size: 0.95rem;
-	color: #6b7280;
-	margin-top: 0.4rem;
-}
-
-.content-layout {
-	display: flex;
-	gap: 2rem;
-	align-items: flex-start;
-}
-
-.users-main {
-	flex: 1;
-	min-width: 0;
-}
-
-@media (max-width: 768px) {
-	.content-layout {
-		flex-direction: column;
-	}
-
-	.users-main {
-		width: 100%;
-	}
-}
-
-.users-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-	gap: 1.25rem;
-}
-
-.user-card-link {
-	display: block;
-	color: inherit;
-	text-decoration: none;
-}
-</style>

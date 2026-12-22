@@ -1,4 +1,5 @@
 <script setup>
+import InfoItem from '@/components/common/InfoItem.vue'
 import { formatDate } from '@/utils/format'
 
 defineProps({
@@ -20,20 +21,13 @@ defineProps({
 		</div>
 
 		<div class="info-grid">
-			<div class="info-item full-width">
-				<span class="info-label">Email</span>
-				<span class="info-value">{{ user.email }}</span>
-			</div>
+			<InfoItem label="Email" full-width>{{ user.email }}</InfoItem>
 
-			<div class="info-item">
-				<span class="info-label">User ID</span>
-				<span class="info-value">{{ user.id }}</span>
-			</div>
+			<InfoItem label="User ID">{{ user.id }}</InfoItem>
 
-			<div v-if="user.created_at" class="info-item">
-				<span class="info-label">Created At</span>
-				<span class="info-value">{{ formatDate(user.created_at) }}</span>
-			</div>
+			<InfoItem v-if="user.created_at" label="Created At">{{
+				formatDate(user.created_at)
+			}}</InfoItem>
 		</div>
 	</div>
 </template>
@@ -42,8 +36,8 @@ defineProps({
 .user-detail-card {
 	width: 100%;
 	padding: 2rem;
-	background: #ffffff;
-	border: 1.5px solid #e5e7eb;
+	background: var(--color-white);
+	border: 1.5px solid var(--color-gray-200);
 	border-radius: 12px;
 	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 	box-sizing: border-box;
@@ -56,28 +50,28 @@ defineProps({
 	gap: 1rem;
 	padding-bottom: 1.25rem;
 	margin-bottom: 1.5rem;
-	border-bottom: 1px solid #f3f4f6;
+	border-bottom: 1px solid var(--color-gray-100);
 }
 
 .card-header h1 {
 	margin: 0;
 	font-size: 1.5rem;
 	font-weight: 700;
-	color: #111827;
+	color: var(--color-gray-900);
 	letter-spacing: -0.025em;
 }
 
 .username {
 	font-size: 0.9rem;
-	color: #e11d48;
+	color: var(--color-primary);
 }
 
 .role-badge {
 	padding: 4px 12px;
 	font-size: 0.8rem;
 	font-weight: 600;
-	color: #e11d48;
-	background-color: #fff1f2;
+	color: var(--color-primary);
+	background-color: var(--color-primary-light);
 	border-radius: 20px;
 	white-space: nowrap;
 }
@@ -88,31 +82,6 @@ defineProps({
 	gap: 1.25rem;
 }
 
-.info-item {
-	display: flex;
-	flex-direction: column;
-	gap: 0.35rem;
-}
-
-.info-item.full-width {
-	grid-column: span 2;
-}
-
-.info-label {
-	font-size: 0.8rem;
-	font-weight: 600;
-	color: #6b7280;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
-}
-
-.info-value {
-	font-size: 1rem;
-	font-weight: 500;
-	color: #1f2937;
-	overflow-wrap: anywhere;
-}
-
 @media (max-width: 480px) {
 	.user-detail-card {
 		padding: 1.5rem;
@@ -120,10 +89,6 @@ defineProps({
 
 	.info-grid {
 		grid-template-columns: 1fr;
-	}
-
-	.info-item.full-width {
-		grid-column: span 1;
 	}
 }
 </style>

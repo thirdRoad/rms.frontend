@@ -45,7 +45,7 @@ const isModerationActive = computed(() => route.path.startsWith('/moderation'))
 header {
 	background-color: rgba(255, 255, 255, 0.95);
 	backdrop-filter: blur(8px);
-	border-bottom: 1px solid #e5e7eb;
+	border-bottom: 1px solid var(--color-gray-200);
 	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 	position: sticky;
 	top: 0;
@@ -64,7 +64,7 @@ header {
 			h1 {
 				font-size: 1.1rem;
 				font-weight: 700;
-				color: #111827;
+				color: var(--color-gray-900);
 				margin: 0;
 				letter-spacing: -0.025em;
 			}
@@ -81,7 +81,7 @@ header {
 			a {
 				display: block;
 				text-decoration: none;
-				color: #4b5563;
+				color: var(--color-gray-600);
 				font-weight: 500;
 				font-size: 0.9rem;
 				padding: 8px 14px;
@@ -89,15 +89,15 @@ header {
 				transition: all 0.2s ease-in-out;
 
 				&:hover {
-					color: #e11d48;
-					background-color: #fff1f2;
+					color: var(--color-primary);
+					background-color: var(--color-primary-light);
 				}
 
 				&.router-link-active {
-					color: #ffffff;
+					color: var(--color-white);
 					font-weight: 600;
-					background-color: #e11d48;
-					box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+					background-color: var(--color-primary);
+					box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 25%, transparent);
 				}
 			}
 		}
@@ -121,14 +121,14 @@ header {
 			margin: 0;
 			padding: 6px;
 			list-style: none;
-			background-color: #ffffff;
-			border: 1px solid #e5e7eb;
+			background-color: var(--color-white);
+			border: 1px solid var(--color-gray-200);
 			border-radius: 10px;
 			box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
 
 			a,
 			a.router-link-active {
-				color: #4b5563;
+				color: var(--color-gray-600);
 				font-weight: 500;
 				background-color: transparent;
 				box-shadow: none;
@@ -137,8 +137,8 @@ header {
 
 			a:hover,
 			a.router-link-exact-active {
-				color: #e11d48;
-				background-color: #fff1f2;
+				color: var(--color-primary);
+				background-color: var(--color-primary-light);
 			}
 		}
 	}
